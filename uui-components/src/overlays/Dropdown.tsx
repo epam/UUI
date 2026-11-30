@@ -9,6 +9,22 @@ import { getFallbackPlacements } from '../helpers';
 import { Portal } from './Portal';
 import { isInteractedOutsideDropdown } from './DropdownHelpers';
 
+function isFocusVisible(el: Element): boolean {
+    try {
+        return el.matches(':focus-visible');
+    } catch {
+        return true; // selector isn't supported
+    }
+}
+
+// Mouse event coordinates are integers while element rects can be fractional.
+const POINTER_RECT_TOLERANCE = 1;
+
+function isPointInRect(point: { x: number, y: number }, rect: DOMRect): boolean {
+    return point.x >= rect.left - POINTER_RECT_TOLERANCE && point.x <= rect.right + POINTER_RECT_TOLERANCE
+        && point.y >= rect.top - POINTER_RECT_TOLERANCE && point.y <= rect.bottom + POINTER_RECT_TOLERANCE;
+}
+
 function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLElement>) {
     const {
         value: controlledOpen,
@@ -55,6 +71,7 @@ function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLEle
     const openDropdownTimerIdRef = useRef<NodeJS.Timeout | null>(null);
     const closeDropdownTimerIdRef = useRef<NodeJS.Timeout | null>(null);
     const isTargetHoveredRef = useRef<boolean | null>(null);
+    const lastPointerRef = useRef<{ x: number, y: number, rect: DOMRect } | null>(null);
 
     const isOpened = useCallback(() => open, [open]);
 
@@ -135,8 +152,14 @@ function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLEle
         }, delay);
     };
 
-    const handleMouseEnter = useCallback(() => {
+    const savePointerPosition = (e: MouseEvent) => {
+        const rect = targetNodeRef.current?.getBoundingClientRect();
+        lastPointerRef.current = rect ? { x: e.clientX, y: e.clientY, rect } : null;
+    };
+
+    const handleMouseEnter = useCallback((e: MouseEvent) => {
         isTargetHoveredRef.current = true;
+        savePointerPosition(e);
         clearCloseDropdownTimer();
         if (openDelay) {
             setOpenDropdownTimer();
@@ -147,6 +170,7 @@ function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLEle
 
     const handleMouseLeave = useCallback(() => {
         isTargetHoveredRef.current = false;
+        lastPointerRef.current = null;
         clearOpenDropdownTimer();
 
         if (closeOnMouseLeave !== 'boundary') {
@@ -159,14 +183,17 @@ function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLEle
         }
     }, [open]);
 
-    const handleFocus = useCallback(() => {
+    const handleFocus = useCallback((e?: FocusEvent | React.FocusEvent<HTMLElement>) => {
+        // When hover can open the dropdown, pointer-originated focus (e.g. refocus after window switch) shouldn't reopen it.
+        if (openOnHover && e?.target && !isFocusVisible(e.target as Element)) return;
+
         clearCloseDropdownTimer();
         if (openDelay) {
             setOpenDropdownTimer();
         } else {
             handleOpenedChange(true);
         }
-    }, []);
+    }, [openOnHover]);
 
     const handleBlur = useCallback((e: FocusEvent | React.FocusEvent<HTMLElement>) => {
         if (isTargetHoveredRef.current) return;
@@ -185,6 +212,24 @@ function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLEle
             handleOpenedChange(false);
         }
     }, []);
+
+    const handleTargetMouseMove = useCallback((e: MouseEvent) => {
+        savePointerPosition(e);
+    }, []);
+
+    // The trigger can move from under a motionless cursor (e.g. layout shift), browsers don't fire mouseleave in this case.
+    const checkPointerStillOverTarget = () => {
+        const pointer = lastPointerRef.current;
+        const rect = targetNodeRef.current?.getBoundingClientRect();
+        if (!isTargetHoveredRef.current || !pointer || !rect || virtualTarget) return;
+        if (closeOnMouseLeave === false || closeOnMouseLeave === 'boundary') return;
+        // Target hasn't moved, so the cursor is still over it (avoids false positives on the target's edge).
+        if (rect.left === pointer.rect.left && rect.top === pointer.rect.top) return;
+
+        if (!isPointInRect(pointer, rect)) {
+            handleMouseLeave();
+        }
+    };
 
     const isClientInArea = (e: MouseEvent) => {
         const areaPadding = 30;
@@ -390,6 +435,7 @@ function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLEle
     useEffect(() => {
         if (openOnHover && !openOnClick) {
             targetNodeRef.current?.addEventListener?.('mouseenter', handleMouseEnter);
+            targetNodeRef.current?.addEventListener?.('mousemove', handleTargetMouseMove);
 
             if (closeOnMouseLeave !== false) {
                 targetNodeRef.current?.addEventListener?.('mouseleave', handleMouseLeave);
@@ -398,6 +444,7 @@ function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLEle
 
         return () => {
             targetNodeRef.current?.removeEventListener?.('mouseenter', handleMouseEnter);
+            targetNodeRef.current?.removeEventListener?.('mousemove', handleTargetMouseMove);
             targetNodeRef.current?.removeEventListener?.('mouseleave', handleMouseLeave);
         };
     }, [
@@ -406,7 +453,23 @@ function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLEle
         closeOnMouseLeave,
         handleMouseEnter,
         handleMouseLeave,
+        handleTargetMouseMove,
     ]);
+
+    // Window switch doesn't fire mouseleave, so close hover-opened dropdown when window loses focus.
+    useEffect(() => {
+        if (!open || !openOnHover || openOnClick) return;
+
+        const onWindowBlur = () => {
+            isTargetHoveredRef.current = false;
+            lastPointerRef.current = null;
+            clearOpenDropdownTimer();
+            clearCloseDropdownTimer();
+            handleOpenedChange(false);
+        };
+        window.addEventListener('blur', onWindowBlur);
+        return () => window.removeEventListener('blur', onWindowBlur);
+    }, [open, openOnHover, openOnClick, handleOpenedChange]);
 
     useEffect(() => {
         if (openOnFocus) {
@@ -437,7 +500,10 @@ function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLEle
             const cleanup = autoUpdate(
                 reference,
                 bodyNodeRef.current,
-                update,
+                () => {
+                    update();
+                    checkPointerStillOverTarget();
+                },
                 {
                     ancestorScroll: (!virtualTarget && !!targetNodeRef.current?.isConnected && !!bodyNodeRef.current.isConnected),
                     ancestorResize: (!virtualTarget && !!targetNodeRef.current?.isConnected && !!bodyNodeRef.current.isConnected),
