@@ -137,8 +137,8 @@ describe('Tooltip', () => {
 
             const OPEN_DELAY_MS = 1000;
 
-            const setupHoveredTrigger = async (initialRect: DOMRect, cursor: { clientX: number, clientY: number }) => {
-                const { target } = await setupTooltipForTests({ openDelay: OPEN_DELAY_MS });
+            const setupHoveredTrigger = async (initialRect: DOMRect, cursor: { clientX: number, clientY: number }, params: TestParams = {}) => {
+                const { target } = await setupTooltipForTests({ openDelay: OPEN_DELAY_MS, ...params });
                 const button = target.closest('button') as HTMLElement;
                 const rectSpy = jest.spyOn(button, 'getBoundingClientRect').mockReturnValue(initialRect);
 
@@ -176,6 +176,35 @@ describe('Tooltip', () => {
                 const { rectSpy, triggerLayoutUpdate } = await setupHoveredTrigger(createRect(0, 100.4), { clientX: 10, clientY: 100 });
 
                 rectSpy.mockReturnValue(createRect(0, 100.9));
+                triggerLayoutUpdate();
+                await delay(50);
+
+                expect(screen.getByRole('tooltip', { hidden: true })).toBeInTheDocument();
+            });
+
+            it('{ closeOnMouseLeave: boundary } - should close tooltip when trigger moves away from the cursor', async () => {
+                const { rectSpy, triggerLayoutUpdate } = await setupHoveredTrigger(createRect(0, 0), { clientX: 10, clientY: 10 }, { closeOnMouseLeave: 'boundary' });
+
+                rectSpy.mockReturnValue(createRect(500, 0));
+                triggerLayoutUpdate();
+
+                await waitFor(() => expect(screen.queryByRole('tooltip', { hidden: true })).not.toBeInTheDocument());
+            });
+
+            it('{ closeOnMouseLeave: boundary } - should close tooltip on mouseleave without subsequent mousemove', async () => {
+                const { button } = await setupHoveredTrigger(createRect(0, 0), { clientX: 10, clientY: 10 }, { closeOnMouseLeave: 'boundary' });
+
+                // Browser fires mouseleave (but no mousemove) when the trigger moves from under a motionless cursor.
+                act(() => {
+                    button.dispatchEvent(new MouseEvent('mouseleave', { clientX: 10, clientY: 10, relatedTarget: document.body }));
+                });
+
+                await waitFor(() => expect(screen.queryByRole('tooltip', { hidden: true })).not.toBeInTheDocument());
+            });
+
+            it('{ closeOnMouseLeave: boundary } - should keep tooltip open when trigger has not moved', async () => {
+                const { triggerLayoutUpdate } = await setupHoveredTrigger(createRect(0, 0), { clientX: 10, clientY: 10 }, { closeOnMouseLeave: 'boundary' });
+
                 triggerLayoutUpdate();
                 await delay(50);
 
