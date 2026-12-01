@@ -1603,6 +1603,45 @@ describe('PickerInput', () => {
                 ]);
             });
         });
+
+        it('should not show keyboard focus outline on option hover when searchPosition is none', async () => {
+            const { dom } = await setupPickerInputForTest<TestItemType, number>({
+                value: undefined,
+                selectionMode: 'single',
+                searchPosition: 'none',
+            });
+
+            await user.click(dom.target);
+            await PickerInputTestObject.waitForOptionsToBeReady();
+
+            const dialog = await PickerInputTestObject.findDialog();
+            const options = await PickerInputTestObject.findOptions();
+            fireEvent.mouseEnter(options[2]);
+            fireEvent.mouseMove(options[2], { clientX: 40, clientY: 120 });
+
+            await waitFor(() => {
+                expect(dialog.querySelector('.uui-keyboard-focus')).toBeNull();
+            });
+        });
+
+        it('should show keyboard focus outline on options when navigating with arrow keys and searchPosition is none', async () => {
+            const { dom } = await setupPickerInputForTest<TestItemType, number>({
+                value: undefined,
+                selectionMode: 'single',
+                searchPosition: 'none',
+            });
+
+            await user.click(dom.target);
+            await PickerInputTestObject.waitForOptionsToBeReady();
+
+            const dialog = await PickerInputTestObject.findDialog();
+            const viewport = dialog.querySelector('[data-overlayscrollbars-contents]') as HTMLElement;
+            fireEvent.keyDown(viewport, { key: 'ArrowDown' });
+
+            await waitFor(() => {
+                expect(dialog.querySelector('.uui-keyboard-focus')).toBeTruthy();
+            });
+        });
     });
 
     describe('Toggler', () => {

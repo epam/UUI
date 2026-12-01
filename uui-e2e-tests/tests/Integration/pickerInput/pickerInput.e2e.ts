@@ -169,3 +169,29 @@ test('pickerInput/LazyTreeInput/Mobile view', async ({ pageWrapper }, testInfo) 
         pageWrapper.page.viewportSize();
     });
 });
+
+test('pickerInput/SearchPositions/searchPosition none hover vs keyboard focus outline', async ({ pageWrapper }, testInfo) => {
+    const { pageObject } = await setupDocExampleTest({
+        testInfo,
+        pageWrapper,
+        PageObjectConstructor: PickerInputObject,
+        testUrl: '/docExample?theme=loveship&examplePath=pickerInput%2FSearchPositions',
+    });
+
+    await test.step('Open searchPosition=none picker and hover option without keyboard focus outline', async () => {
+        await pageObject.locators.input.nth(2).click();
+        await pageObject.waitDropdownLoaderAppearsAndDisappears();
+        await pageObject.locators.dropdown.option({ ariaPosinset: 2 }).hover();
+        await pageObject.expectKeyboardFocusOutlineCount(0);
+    });
+
+    await test.step('Show keyboard focus outline when navigating options with arrow keys', async () => {
+        await pageObject.keyboardPress('ArrowDown');
+        await pageObject.expectKeyboardFocusOutlineCount(1);
+    });
+
+    await test.step('Clear keyboard focus outline when hovering option with mouse', async () => {
+        await pageObject.locators.dropdown.option({ ariaPosinset: 4 }).hover();
+        await pageObject.expectKeyboardFocusOutlineCount(0);
+    });
+});
