@@ -106,6 +106,10 @@ export function DataPickerBody<TItem, TId>({ highlightSearchMatches = true, auto
         }
     };
 
+    const handleVirtualListWheel = () => {
+        isKeyboardNavigation && setIsKeyboardNavigation(false);
+    };
+
     const {
         focusedIndex,
         topIndex,
@@ -263,7 +267,7 @@ export function DataPickerBody<TItem, TId>({ highlightSearchMatches = true, auto
                                 onFocus: handleVirtualListFocus,
                                 onBlur: handleVirtualListBlur,
                                 onMouseMove: handleVirtualListMouseMove,
-                                onWheel: () => isKeyboardNavigation && setIsKeyboardNavigation(false),
+                                onWheel: handleVirtualListWheel,
                                 ...props.rawProps,
                             } }
                             rowsCount={ props.rowsCount }
