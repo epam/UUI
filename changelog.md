@@ -1,3 +1,8 @@
+# 6.xx.xx - xx.xx.2026
+
+**What's Fixed**
+* [PickerInput]: fixed unexpected focus border appearing on option hover when searchPosition="none".
+
 # 6.5.5 - 13.11.2026
 
 **What's Fixed**

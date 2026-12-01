@@ -159,4 +159,8 @@ export class PickerInputObject {
     async waitDropdownOptionCheckedMixed(text: string) {
         await this.locators.dropdown.option({ text, has: 'input[type="checkbox"][aria-checked="mixed"]' }).waitFor({ state: 'attached' });
     }
+
+    async expectKeyboardFocusOutlineCount(count: number) {
+        await expect(this.locators.dropdown.root.locator('[role="option"].uui-keyboard-focus')).toHaveCount(count);
+    }
 }
