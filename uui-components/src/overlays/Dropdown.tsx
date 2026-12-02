@@ -454,7 +454,6 @@ function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLEle
     useEffect(() => {
         if (openOnHover && !openOnClick) {
             targetNodeRef.current?.addEventListener?.('mouseenter', handleMouseEnter);
-            targetNodeRef.current?.addEventListener?.('mousemove', handleTargetMouseMove);
 
             if (closeOnMouseLeave !== false) {
                 targetNodeRef.current?.addEventListener?.('mouseleave', handleMouseLeave);
@@ -463,7 +462,6 @@ function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLEle
 
         return () => {
             targetNodeRef.current?.removeEventListener?.('mouseenter', handleMouseEnter);
-            targetNodeRef.current?.removeEventListener?.('mousemove', handleTargetMouseMove);
             targetNodeRef.current?.removeEventListener?.('mouseleave', handleMouseLeave);
         };
     }, [
@@ -472,8 +470,17 @@ function DropdownComponent(props: DropdownProps, ref: React.ForwardedRef<HTMLEle
         closeOnMouseLeave,
         handleMouseEnter,
         handleMouseLeave,
-        handleTargetMouseMove,
     ]);
+
+    // Pointer is tracked only while the dropdown is open, it's needed only for checkPointerStillOverTarget.
+    useEffect(() => {
+        if (!open || !openOnHover || openOnClick || closeOnMouseLeave === false) return;
+
+        const target = targetNodeRef.current;
+        target?.addEventListener?.('mousemove', handleTargetMouseMove);
+
+        return () => target?.removeEventListener?.('mousemove', handleTargetMouseMove);
+    }, [open, openOnHover, openOnClick, closeOnMouseLeave, handleTargetMouseMove]);
 
     // Window switch doesn't fire mouseleave, so close hover-opened dropdown when window loses focus.
     useEffect(() => {
