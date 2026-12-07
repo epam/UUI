@@ -2,6 +2,7 @@
 
 **What's Fixed**
 * [PickerInput]: fixed unexpected focus border appearing on option hover when searchPosition="none".
+* [Tooltip] / [Dropdown]: fixed tooltip staying visible when its trigger moves away from the cursor (e.g., a side panel opens) or after the browser window loses and regains focus (e.g., an action opens another window).
 
 # 6.5.5 - 13.11.2026
 
