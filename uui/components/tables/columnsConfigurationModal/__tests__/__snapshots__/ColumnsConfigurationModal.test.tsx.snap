@@ -134,10 +134,10 @@ exports[`ColumnsConfigurationModal should be rendered correctly 1`] = `
                 class="uui-accordion-container container uui-opened subgroupAccordion"
               >
                 <div
-                  aria-controls="«r2»"
+                  aria-controls="uui-id-1"
                   aria-expanded="true"
                   class="uui-accordion-toggler uui-opened"
-                  id="«r1»"
+                  id="uui-id-0"
                   role="button"
                   tabindex="0"
                 >
@@ -166,9 +166,9 @@ exports[`ColumnsConfigurationModal should be rendered correctly 1`] = `
                   </div>
                 </div>
                 <div
-                  aria-labelledby="«r1»"
+                  aria-labelledby="uui-id-0"
                   class="uui-accordion-body"
-                  id="«r2»"
+                  id="uui-id-1"
                   role="region"
                 >
                   <div
@@ -248,10 +248,10 @@ exports[`ColumnsConfigurationModal should be rendered correctly 1`] = `
                 class="uui-accordion-container container uui-opened subgroupAccordion"
               >
                 <div
-                  aria-controls="«r5»"
+                  aria-controls="uui-id-3"
                   aria-expanded="true"
                   class="uui-accordion-toggler uui-opened"
-                  id="«r4»"
+                  id="uui-id-2"
                   role="button"
                   tabindex="0"
                 >
@@ -280,9 +280,9 @@ exports[`ColumnsConfigurationModal should be rendered correctly 1`] = `
                   </div>
                 </div>
                 <div
-                  aria-labelledby="«r4»"
+                  aria-labelledby="uui-id-2"
                   class="uui-accordion-body"
-                  id="«r5»"
+                  id="uui-id-3"
                   role="region"
                 >
                   <div

@@ -1,6 +1,6 @@
-import React, { useId, useState } from 'react';
+import React, { useState } from 'react';
 import {
-    IHasCX, IDisableable, uuiMod, IHasChildren, Icon, cx, IHasRawProps, IControlled,
+    IHasCX, IDisableable, uuiMod, IHasChildren, Icon, cx, IHasRawProps, IControlled, useId,
 } from '@epam/uui-core';
 import { IconContainer } from './IconContainer';
 import css from './Accordion.module.scss';
