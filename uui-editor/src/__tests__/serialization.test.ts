@@ -95,4 +95,66 @@ describe('serialization', () => {
         const deserializedMd = deserializeMd(inputMarkdowValue);
         expect(deserializedMd).toEqual(expectedSlateValue);
     });
+
+    it('should safely serialize image urls to html', () => {
+        const serializeHtml = createSerializer('html');
+        const html = serializeHtml([
+            { type: 'image', url: 'x" onerror="alert(1)', children: [{ text: '' }] },
+            // eslint-disable-next-line no-script-url
+            { type: 'image', url: 'javascript:alert(1)', children: [{ text: '' }] },
+            { type: 'image', url: 'https://epam.com/img.png', children: [{ text: '' }] },
+        ] as any);
+
+        expect(html).not.toContain('" onerror="');
+        expect(html).toContain('src="x%22 onerror=%22alert(1)"');
+        // eslint-disable-next-line no-script-url
+        expect(html).not.toContain('javascript:');
+        expect(html).toContain('src="https://epam.com/img.png"');
+    });
+
+    it.each([
+        ['html' as const],
+        ['md' as const],
+    ])('should not serialize unsafe link urls to %s', (type) => {
+        const serialize = createSerializer(type);
+        const output = serialize([
+            // eslint-disable-next-line no-script-url
+            { type: 'paragraph', children: [{ type: 'link', url: 'javascript:alert(1)', children: [{ text: 'unsafe' }] }] },
+            { type: 'paragraph', children: [{ type: 'link', url: 'https://epam.com/', children: [{ text: 'safe' }] }] },
+        ] as any);
+
+        // eslint-disable-next-line no-script-url
+        expect(output).not.toContain('javascript:');
+        expect(output).toContain('https://epam.com/');
+    });
+
+    it.each([
+        ['html' as const],
+        ['md' as const],
+    ])('should return default empty paragraph when deserializing empty %s', (type) => {
+        const deserialize = createDeserializer(type);
+        expect(deserialize('')).toEqual([{ type: PARAGRAPH_TYPE, children: [{ text: '' }] }]);
+    });
+
+    it('should sanitize unsafe urls when deserializing html', () => {
+        const deserializeHtml = createDeserializer('html');
+        const result = deserializeHtml(
+            '<p><a href="javascript:alert(1)">unsafe</a> <a href="https://epam.com/">safe</a></p><img src="javascript:alert(1)" />',
+        );
+
+        const serialized = JSON.stringify(result);
+        // eslint-disable-next-line no-script-url
+        expect(serialized).not.toContain('javascript:');
+        expect(serialized).toContain('https://epam.com/');
+    });
+
+    it('should sanitize unsafe urls when deserializing md', () => {
+        const deserializeMd = createDeserializer('md');
+        const result = deserializeMd('[unsafe](javascript:alert(1)) [safe](https://epam.com/)');
+
+        const serialized = JSON.stringify(result);
+        // eslint-disable-next-line no-script-url
+        expect(serialized).not.toContain('javascript:');
+        expect(serialized).toContain('https://epam.com/');
+    });
 });

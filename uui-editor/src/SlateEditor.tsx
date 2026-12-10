@@ -18,6 +18,7 @@ import css from './SlateEditor.module.scss';
 import { useFocusEvents } from './plugins/eventEditorPlugin';
 import { isEditorValueEmpty } from './helpers';
 import { getMigratedPlateValue, isPlateValue } from './migrations';
+import { sanitizeValue } from './urlSafety';
 import { PlateProps } from '@udecode/plate-core';
 import isEqual from 'react-fast-compare';
 
@@ -66,8 +67,11 @@ export const SlateEditor = memo(forwardRef<HTMLDivElement, PlateEditorProps>((pr
         if (isReadonly) {
             return;
         }
-        prevChangedValue.current = v;
-        onValueChange(v);
+        // unsafe URLs are cleared before the value is passed to the consumer (saved). Keeps the same document shape.
+        // `prevChangedValue` must hold the sanitized value too, so the value round-trip is not treated as an external change.
+        const safeValue = sanitizeValue(v);
+        prevChangedValue.current = safeValue;
+        onValueChange(safeValue);
     }, [isReadonly, onValueChange]);
 
     /** config */

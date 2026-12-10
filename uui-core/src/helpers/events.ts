@@ -56,13 +56,15 @@ export function preventDefaultIfTargetFocused(e: Event) {
  * @param condition
  */
 export function closestTargetParentByCondition(e: Event, condition: string | HTMLElement) {
-    const element = _getInteractionTarget(e) as HTMLElement;
+    // Clicks inside contenteditable (e.g. Slate) often have a Text node as event.target;
+    // Text/Comment nodes don't implement Element methods like `matches()`.
+    const element = _toElement(_getInteractionTarget(e)) as HTMLElement | null;
     if (!element || !condition) {
         return null;
     }
     const conditionCallback = (elem: HTMLElement) => {
         if (typeof condition === 'string') {
-            return elem.matches(condition);
+            return typeof elem.matches === 'function' && elem.matches(condition);
         }
         return condition === elem;
     };
@@ -87,6 +89,20 @@ export function getScrollParentOfEventTarget(event: Event, dimension: 'x' | 'y')
 /**
  * ↓ PRIVATE methods below this comment ↓
  */
+
+/**
+ * Normalizes an EventTarget to an Element.
+ * Text/Comment nodes (common as event.target inside contenteditable) are mapped to their parent element.
+ */
+function _toElement(node: EventTarget | null | undefined): Element | null {
+    if (!node || !(node instanceof Node)) {
+        return null;
+    }
+    if (node.nodeType === Node.ELEMENT_NODE) {
+        return node as Element;
+    }
+    return node.parentElement;
+}
 
 /**
  * Works as normal "element.parentElement" with next enhancement:

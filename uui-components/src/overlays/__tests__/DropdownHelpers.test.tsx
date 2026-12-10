@@ -80,4 +80,22 @@ describe('isInteractedOutsideDropdown', () => {
 
         expect(result).toBe(true);
     });
+
+    test('should not throw when event.target is a Text node (contenteditable / Slate)', () => {
+        const wrapper = document.createElement('div');
+        const textNode = document.createTextNode('hello');
+        wrapper.appendChild(textNode);
+        document.body.appendChild(wrapper);
+
+        const path = [textNode, wrapper, document.body];
+        (mockEvent.composedPath as jest.Mock).mockReturnValue(path);
+        Object.defineProperty(mockEvent, 'target', { value: textNode, configurable: true });
+
+        stopNodes[0].style.zIndex = '100';
+
+        expect(() => isInteractedOutsideDropdown(mockEvent as Event, stopNodes)).not.toThrow();
+        expect(isInteractedOutsideDropdown(mockEvent as Event, stopNodes)).toBe(true);
+
+        document.body.removeChild(wrapper);
+    });
 });

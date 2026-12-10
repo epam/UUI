@@ -29,6 +29,7 @@ import { createTempEditor } from './helpers';
 import { createDeserializeMdPlugin, deserializeMd } from './plugins/deserializeMdPlugin';
 import { serializeMd } from '@udecode/plate-serializer-md';
 import { migrateLegacySchema } from './migrations/legacy_migrations';
+import { sanitizeValue } from './urlSafety';
 
 type SerializerType = 'html' | 'md';
 
@@ -70,12 +71,19 @@ export const createDeserializer = (type: SerializerType = 'html', options?: RteC
         const editor = createTempEditor(options?.plugins || defaultHtmlSerializationsWorkingPlugins);
         return (data: string) => {
             const document = parseHtmlDocument(data);
-            return deserializeHtml(editor, { element: document.body }) as EditorValue;
+            const nodes = deserializeHtml(editor, { element: document.body }) as Value;
+            editor.children = sanitizeValue(nodes);
+            editor.normalize({ force: true });
+
+            // escape from invalid empty state
+            return !!editor.children.length
+                ? (editor.children as EditorValue)
+                : [createNode(PARAGRAPH_TYPE)];
         };
     } else {
         const editor = createTempEditor(options?.plugins || defaultMdSerializationsWorkingPlugins);
         return (data: string) => {
-            editor.children = deserializeMd<Value>(editor, data);
+            editor.children = sanitizeValue(deserializeMd<Value>(editor, data));
             editor.normalize({ force: true });
 
             // escape from invalid empty state
@@ -96,9 +104,10 @@ export const createSerializer = (type: SerializerType = 'html', options?: RteCon
     } else {
         const editor = createTempEditor(options?.plugins || defaultMdSerializationsWorkingPlugins);
         return (v: EditorValue) => {
-            const value = initializeEditor(editor, v);
+            // `initializeEditor` sets `editor.children`; plate 36+ `serializeMd` reads nodes from the editor
+            initializeEditor(editor, v);
 
-            return serializeMd(editor, { nodes: value });
+            return serializeMd(editor);
         };
     }
 };
@@ -116,7 +125,8 @@ const initializeEditor = (editor: PlateEditor<Value>, v: EditorValue): Value => 
         }
     }
 
-    editor.children = value;
+    // unsafe urls (e.g. `javascript:` in links) are cleared, so they are never written to html or markdown output
+    editor.children = sanitizeValue(value);
     editor.normalize({ force: true }); // plate migratoins
 
     return editor.children;

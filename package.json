@@ -71,7 +71,9 @@
   "resolutions": {
     "@types/history": "4.7.11",
     "@types/node": "18.19.31",
-    "typescript": "5.4.2"
+    "typescript": "5.4.2",
+    "lodash": "^4.18.1",
+    "handlebars": "^4.7.10"
   },
   "devDependencies": {
     "@types/node": "18.19.31",
