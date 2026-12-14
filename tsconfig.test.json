@@ -7,7 +7,8 @@
   },
   "include": [
     "**/*.test.ts*",
-    "uui_globals.d.ts"
+    "uui_globals.d.ts",
+    "public/docs/docsGenOutput/docsGenOutput.d.ts"
   ],
   "exclude": [
     "node_modules",
