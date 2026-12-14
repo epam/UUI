@@ -48,9 +48,9 @@ const JSDOM_TESTS_ROOTS = [
     'epam-electric',
     'loveship',
     'uui-editor',
+    'uui-db',
     // TODO: uncomment line(s) below as soon as we have any tests in these modules
     // 'extra',
-    // 'uui-db',
     // 'app',
     // 'uui-docs',
     // 'uui-timeline',

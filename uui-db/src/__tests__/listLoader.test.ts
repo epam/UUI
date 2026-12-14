@@ -73,8 +73,9 @@ describe('db - list loaders', () => {
         await r1.promise;
         await r2.promise;
         expect(dbRef.apiCallback).toBeCalledTimes(2);
-        expect(dbRef.apiCallback).nthCalledWith(1, { range: { from: 0, count: 100 } });
-        expect(dbRef.apiCallback).nthCalledWith(2, { range: { from: 100, count: 15 } });
+        // Loader always calls api(request, fetchingOptions), so the second argument is passed explicitly even when undefined
+        expect(dbRef.apiCallback).nthCalledWith(1, { range: { from: 0, count: 100 } }, undefined);
+        expect(dbRef.apiCallback).nthCalledWith(2, { range: { from: 100, count: 15 } }, undefined);
         expect(r1.isComplete).toBe(true);
         expect(r1.isLoading).toBe(false);
         expect(r2.isComplete).toBe(true);

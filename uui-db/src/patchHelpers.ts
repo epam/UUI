@@ -11,8 +11,8 @@ import merge from 'lodash.merge';
 import countBy from 'lodash.countby';
 import filter from 'lodash.filter';
 import forEach from 'lodash.foreach';
-import pick from 'lodash.pick';
 import { IClientIdsMap } from './tempIds';
+import { pick } from './pick';
 
 export function unionPatches<TTables extends DbTablesSet<TTables>>(patches: DbPatch<TTables>[]): DbPatch<TTables> {
     const result: DbPatch<TTables> = {};
