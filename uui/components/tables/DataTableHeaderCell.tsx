@@ -1,6 +1,6 @@
-import React, { useId, useState } from 'react';
+import React, { useState } from 'react';
 import {
-    cx, DataColumnProps, DataTableHeaderCellProps as UuiCoreDataTableHeaderCellProps, IDropdownTogglerProps, Overwrite, uuiDataTableHeaderCell, uuiMarkers,
+    cx, DataColumnProps, DataTableHeaderCellProps as UuiCoreDataTableHeaderCellProps, IDropdownTogglerProps, Overwrite, uuiDataTableHeaderCell, uuiMarkers, useId,
 } from '@epam/uui-core';
 import {
     ControlIcon,

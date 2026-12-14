@@ -6,10 +6,10 @@ exports[`Accordion should be rendered correctly 1`] = `
     class="uui-accordion-container container root mode-block"
   >
     <div
-      aria-controls="«r1»"
+      aria-controls="uui-id-1"
       aria-expanded="false"
       class="uui-accordion-toggler"
-      id="«r0»"
+      id="uui-id-0"
       role="button"
       tabindex="0"
     >
@@ -40,11 +40,11 @@ exports[`Accordion should be rendered correctly with props 1`] = `
     class="uui-accordion-container container uui-disabled root mode-inline padding-18"
   >
     <div
-      aria-controls="«r3»"
+      aria-controls="uui-id-3"
       aria-disabled="true"
       aria-expanded="false"
       class="uui-accordion-toggler uui-disabled"
-      id="«r2»"
+      id="uui-id-2"
       role="button"
       tabindex="-1"
     >

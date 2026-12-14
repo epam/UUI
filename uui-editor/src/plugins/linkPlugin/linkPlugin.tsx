@@ -11,11 +11,14 @@ import { AddLinkModal } from './AddLinkModal';
 import { WithToolbarButton } from '../../implementation/Toolbars';
 import { LINK_TYPE } from './constants';
 import { normalizeLinkElement } from '../../migrations';
+import { getSafeUrl } from '../../urlSafety';
 
 export const linkPlugin = (): PlatePlugin => createLinkPlugin<WithToolbarButton & LinkPlugin>({
     type: LINK_TYPE,
     overrideByKey: {
         [ELEMENT_LINK]: {
+            // Pass a sanitized `href` via `getSafeUrl` so relative, anchor, `tel:` and other safe non-http(s) URLs keep their `href`
+            // (Plate's `getLinkAttributes` drops them), while unsafe schemes like `javascript:` still render without `href`.
             component: (props) => (
                 <PlateElement
                     as="a"
@@ -23,7 +26,7 @@ export const linkPlugin = (): PlatePlugin => createLinkPlugin<WithToolbarButton 
                     style={ { display: 'inline' } }
                     target="_blank"
                     rel="noopener noreferrer"
-                    href={ props.element.url }
+                    href={ getSafeUrl(props.element.url) }
                 />
             ),
         },

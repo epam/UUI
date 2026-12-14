@@ -3,6 +3,16 @@
 **What's Fixed**
 * [PickerInput]: fixed unexpected focus border appearing on option hover when searchPosition="none".
 * [Tooltip] / [Dropdown]: fixed tooltip staying visible when its trigger moves away from the cursor (e.g., a side panel opens) or after the browser window loses and regains focus (e.g., an action opens another window).
+* [Dropdown] / [uui-core]: fixed `elem.matches is not a function` when closing dropdowns after interacting with contenteditable text (e.g. Slate rich text editor), where `event.target` can be a Text node.
+* [Accordion] / [DataTableHeaderCell] / [uui-core]: replaced React 18 `useId` with a UUI `useId` hook so these components work on React 16/17 without polyfilling `react`.
+* [uui-editor]: upgraded `@udecode/plate-*` packages from 31.x to 36.x to fix security advisories GHSA-73rg-f94j-xvhx and GHSA-h3pq-667x-r789 ([#3160](https://github.com/epam/UUI/issues/3160)).
+  * Markdown serialization output has slight formatting changes (extra blank lines around headings, `<br>` instead of `<br/>`).
+  * Plate 36 packages import `@udecode/plate-common/server` via `package.json` `"exports"`, which is not supported by Webpack 4 or Jest ≤ 27. Consumers on Jest ≤ 27 should add `'^(@udecode/[^/]+)/server$': '$1/dist/server.js'` to `moduleNameMapper`.
+  * Consumers with custom Plate plugins depending directly on `@udecode/plate-*` should upgrade those packages to `36.x` to avoid version mismatches.
+* [uui-editor]: unsafe URLs (e.g. `javascript:`) in links, attachments, images and iframes are no longer rendered and are cleared on save and during HTML/Markdown serialization. Links with unsafe URLs can't be added via the link modal ([#3160](https://github.com/epam/UUI/issues/3160)).
+* [uui-editor]: added public `sanitizeValue(value)` export. Use it to clear unsafe URLs in stored Slate values (e.g. migrate existing documents or validate on write). It does not replace server-side validation.
+* [uui-editor]: sanitized and encoded image `src` during HTML serialization to prevent attribute breakout ([#3160](https://github.com/epam/UUI/issues/3160)).
+* [uui-editor] / [dependencies]: updated UUI monorepo `resolutions` for transitive `lodash` (`^4.18.1`, GHSA-r5fr-rjxr-66jc) and `handlebars` (`^4.7.10`); consumers with existing lockfiles may need to update these transitive dependencies in their own lockfiles.
 
 # 6.5.5 - 13.11.2026
 

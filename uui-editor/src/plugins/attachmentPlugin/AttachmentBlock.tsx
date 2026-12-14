@@ -18,6 +18,7 @@ import css from './AttachmentBlock.module.scss';
 import { PlateElement, PlateElementProps, setElements, useElement } from '@udecode/plate-common';
 import { useFocused, useReadOnly, useSelected } from 'slate-react';
 import { TAttachmentElement } from './types';
+import { getSafeUrl } from '../../urlSafety';
 
 export const AttachmentBlock = function AttachmentComp({ children, ...props }: PlateElementProps) {
     const element = useElement<TAttachmentElement>();
@@ -135,7 +136,7 @@ export const AttachmentBlock = function AttachmentComp({ children, ...props }: P
                     </div>
                 </FlexCell>
                 <FlexCell width="auto" shrink={ 0 } cx={ css.imgBox }>
-                    <a href={ element.data.path } onKeyDown={ handleKeyDown } download={ true } className={ css.linkWrapper }>
+                    <a href={ getSafeUrl(element.data.path) } onKeyDown={ handleKeyDown } download={ true } className={ css.linkWrapper }>
                         <IconContainer icon={ DownloadIcon } cx={ css.img } />
                     </a>
                 </FlexCell>

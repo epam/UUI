@@ -18,6 +18,15 @@ import { IMAGE_PLUGIN_KEY, IMAGE_TYPE } from './constants';
 import { useFilesUploader } from '../uploadFilePlugin/file_uploader';
 import { normalizeImageElement } from '../../migrations/normalizers';
 import { PARAGRAPH_TYPE } from '../paragraphPlugin';
+import { getSafeImageSrc } from '../../urlSafety';
+
+const encodeHtmlAttrUrl = (url: string): string => (
+    url
+        .replace(/"/g, '%22')
+        .replace(/'/g, '%27')
+        .replace(/</g, '%3C')
+        .replace(/>/g, '%3E')
+);
 
 export const imagePlugin = (): PlatePlugin => {
     const createImagePlugin = createPluginFactory<WithToolbarButton>({
@@ -28,11 +37,12 @@ export const imagePlugin = (): PlatePlugin => {
         component: Image,
         serializeHtml: ({ element }) => {
             const imageElement = element as TImageElement;
+            const safeSrc = getSafeImageSrc(imageElement.url);
 
             return (
                 <div style={ { textAlign: imageElement.align || 'left' } }>
                     <img
-                        src={ imageElement.url }
+                        src={ safeSrc ? encodeHtmlAttrUrl(safeSrc) : undefined }
                         style={ {
                             width: imageElement.width,
                         } }
