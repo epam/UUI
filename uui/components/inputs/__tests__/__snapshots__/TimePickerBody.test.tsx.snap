@@ -23,7 +23,6 @@ exports[`TimePickerBody should be rendered with maximum props 1`] = `
         </div>
         <div
           class="container uui-input-box uui-readonly uui-numeric-input-without-arrows uui-timepicker-input"
-          tabindex="-1"
         >
           <input
             class="uui-input uui-value-in-placeholder"
@@ -64,7 +63,6 @@ exports[`TimePickerBody should be rendered with maximum props 1`] = `
         </div>
         <div
           class="container uui-input-box uui-readonly uui-numeric-input-without-arrows uui-timepicker-input"
-          tabindex="-1"
         >
           <input
             class="uui-input uui-value-in-placeholder"
@@ -151,7 +149,6 @@ exports[`TimePickerBody should be rendered with minimum props 1`] = `
         </div>
         <div
           class="container uui-input-box uui-readonly uui-numeric-input-without-arrows uui-timepicker-input"
-          tabindex="-1"
         >
           <input
             class="uui-input uui-value-in-placeholder"
@@ -192,7 +189,6 @@ exports[`TimePickerBody should be rendered with minimum props 1`] = `
         </div>
         <div
           class="container uui-input-box uui-readonly uui-numeric-input-without-arrows uui-timepicker-input"
-          tabindex="-1"
         >
           <input
             class="uui-input uui-value-in-placeholder"

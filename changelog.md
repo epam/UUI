@@ -1,6 +1,7 @@
 # 6.xx.xx - xx.xx.2026
 
 **What's Fixed**
+* [TextInput] / [NumericInput] / [PickerInput]: fixed text caret and cursor behavior in `isReadonly` and `isDisabled` states; focus and click are ignored in these states. Text is selectable and copyable in `TextInput` in these states. `NumericInput` still renders its formatted value in `placeholder`, so this value can't be selected in these states yet ([#3159](https://github.com/epam/UUI/issues/3159)).
 * [PickerInput]: fixed unexpected focus border appearing on option hover when searchPosition="none".
 * [Tooltip] / [Dropdown]: fixed tooltip staying visible when its trigger moves away from the cursor (e.g., a side panel opens) or after the browser window loses and regains focus (e.g., an action opens another window).
 * [Dropdown] / [uui-core]: fixed `elem.matches is not a function` when closing dropdowns after interacting with contenteditable text (e.g. Slate rich text editor), where `event.target` can be a Text node.

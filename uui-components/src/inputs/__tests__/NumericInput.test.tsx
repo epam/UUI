@@ -280,13 +280,38 @@ describe('NumericInput', () => {
         });
 
         it('should render as readonly if isReadonly=true', async () => {
-            const res = await setupNumericInput({ value: 1, isReadonly: true });
+            const onFocus = jest.fn();
+            const onClick = jest.fn();
+            const res = await setupNumericInput({ value: 1000, isReadonly: true, onFocus, onClick });
             expect(res.dom.input.readOnly).toBeTruthy();
+            expect(res.dom.wrapper).not.toHaveAttribute('tabindex');
+
+            fireEvent.click(res.dom.wrapper);
+            fireEvent.focus(res.dom.input);
+            fireEvent.keyDown(res.dom.input, { key: 'ArrowUp' });
+            fireEvent.keyDown(res.dom.input, { key: 'ArrowDown' });
+
+            expect(onClick).not.toHaveBeenCalled();
+            expect(onFocus).not.toHaveBeenCalled();
+            expect(res.mocks.onValueChange).not.toHaveBeenCalled();
+            expect(res.dom.input).toHaveValue(null);
+            expect(res.dom.input.placeholder).toEqual('1,000');
         });
 
         it('should render as disabled if isDisabled=true', async () => {
-            const res = await setupNumericInput({ value: 1, isDisabled: true });
+            const onFocus = jest.fn();
+            const onClick = jest.fn();
+            const res = await setupNumericInput({ value: 1, isDisabled: true, onFocus, onClick });
             expect(res.dom.input).toBeDisabled();
+            expect(res.dom.wrapper).not.toHaveAttribute('tabindex');
+
+            fireEvent.click(res.dom.wrapper);
+            fireEvent.focus(res.dom.input);
+            fireEvent.keyDown(res.dom.input, { key: 'ArrowUp' });
+
+            expect(onClick).not.toHaveBeenCalled();
+            expect(onFocus).not.toHaveBeenCalled();
+            expect(res.mocks.onValueChange).not.toHaveBeenCalled();
         });
 
         it('should hide arrows when disableArrows=true', async () => {

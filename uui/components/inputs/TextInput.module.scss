@@ -121,9 +121,12 @@
 
     &:global(.uui-readonly) {
         color: var(--uui-text_input-text);
-        pointer-events: none;
+        cursor: default;
 
         :global(.uui-input) {
+            cursor: default;
+            caret-color: transparent;
+
             &::placeholder {
                 -webkit-text-fill-color: var(--uui-text_input-placeholder-readonly); // to avoid color inheritance from input component
                 color: var(--uui-text_input-placeholder-readonly);
@@ -133,16 +136,28 @@
         &:global(.uui-control-mode-form) {
             background-color: var(--uui-text_input-bg-readonly);
             border-color: var(--uui-text_input-border-readonly);
+
+            &:hover {
+                border-color: var(--uui-text_input-border-readonly);
+            }
+        }
+
+        &:global(.uui-control-mode-inline) {
+            &:hover {
+                border-color: transparent;
+            }
         }
     }
 
     &:global(.uui-disabled) {
         color: var(--uui-text_input-text-disabled);
-        pointer-events: none;
+        cursor: default;
 
         :global(.uui-input) {
             -webkit-text-fill-color: var(--uui-text_input-text-disabled); // safari bugfix, more: https://stackoverflow.com/questions/43483363/safari-color-with-background-transparency-on-disabled-input
             color: var(--uui-text_input-text-disabled);
+            cursor: default;
+            caret-color: transparent;
 
             &::placeholder {
                 -webkit-text-fill-color: var(--uui-text_input-placeholder-disabled); // to avoid color inheritance from input component
@@ -153,6 +168,16 @@
         &:global(.uui-control-mode-form) {
             background-color: var(--uui-text_input-bg-disabled);
             border-color: var(--uui-text_input-border-disabled);
+
+            &:hover {
+                border-color: var(--uui-text_input-border-disabled);
+            }
+        }
+
+        &:global(.uui-control-mode-inline) {
+            &:hover {
+                border-color: transparent;
+            }
         }
     }
 }

@@ -106,7 +106,12 @@ export const NumericInput = React.forwardRef<HTMLDivElement, NumericInputProps>(
         }
     };
 
+    const isInteractionDisabled = Boolean(props.isDisabled || props.isReadonly);
+
     const handleFocus = (event: React.FocusEvent<HTMLInputElement>) => {
+        if (isInteractionDisabled) {
+            return;
+        }
         setInFocus(true);
         props.onFocus?.(event);
     };
@@ -142,6 +147,9 @@ export const NumericInput = React.forwardRef<HTMLDivElement, NumericInputProps>(
     };
 
     const handleArrowKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (isInteractionDisabled) {
+            return;
+        }
         const otherKeysArePressed = e.altKey || e.ctrlKey || e.metaKey || e.shiftKey;
         if (e.key === 'ArrowUp' && !otherKeysArePressed) {
             e.preventDefault();
@@ -170,6 +178,9 @@ export const NumericInput = React.forwardRef<HTMLDivElement, NumericInputProps>(
     const showArrows = !props.disableArrows && !props.isReadonly && !props.isDisabled;
 
     const handleWrapperFocus = () => {
+        if (isInteractionDisabled) {
+            return;
+        }
         inputRef.current?.focus();
     };
 
@@ -186,10 +197,10 @@ export const NumericInput = React.forwardRef<HTMLDivElement, NumericInputProps>(
                 !showArrows && uuiNumericInput.withoutArrows,
                 props.cx,
             ) }
-            onClick={ props.onClick }
+            onClick={ isInteractionDisabled ? undefined : props.onClick }
             onFocus={ handleWrapperFocus }
             onKeyDown={ handleArrowKeyDown }
-            tabIndex={ -1 }
+            tabIndex={ isInteractionDisabled ? undefined : -1 }
             ref={ ref }
             { ...props.rawProps }
         >
