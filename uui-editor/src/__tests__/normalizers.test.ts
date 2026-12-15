@@ -15,7 +15,7 @@ const plugins: PlatePlugin[] = [
     quotePlugin(),
     linkPlugin(),
     notePlugin(),
-    uploadFilePlugin({}),
+    uploadFilePlugin(),
     attachmentPlugin(),
     imagePlugin(),
     videoPlugin(),

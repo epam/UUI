@@ -1,7 +1,6 @@
 import React from 'react';
 import { MainMenu } from '../MainMenu';
 import { MainMenuButton } from '../MainMenuButton';
-import { BurgerButton } from '../Burger';
 import ReactDOM from 'react-dom';
 import { renderSnapshotWithContextAsync } from '@epam/uui-test-utils';
 
@@ -31,12 +30,9 @@ describe('MainMenu', () => {
         expect(tree).toMatchSnapshot();
     });
 
-    it('should be rendered correctly with burger, logo, transparency and serverBadge', async () => {
+    it('should be rendered correctly with serverBadge', async () => {
         const tree = await renderSnapshotWithContextAsync(
             <MainMenu
-                renderBurger={ () => <BurgerButton /> }
-                logoLink={ { pathname: '/' } }
-                appLogoUrl=""
                 serverBadge="Dev"
                 items={ [
                     {

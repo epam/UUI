@@ -1,11 +1,12 @@
 import express from 'express';
-import { server } from './server';
+import { createMcpServer } from './server';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 
 const mcpApis = express.Router();
 
 mcpApis.post('/mcp', async (req, res) => {
     try {
+        const server = createMcpServer();
         const transport: StreamableHTTPServerTransport = new StreamableHTTPServerTransport({
             sessionIdGenerator: undefined,
         });

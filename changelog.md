@@ -13,6 +13,9 @@
 * [uui-editor]: added public `sanitizeValue(value)` export. Use it to clear unsafe URLs in stored Slate values (e.g. migrate existing documents or validate on write). It does not replace server-side validation.
 * [uui-editor]: sanitized and encoded image `src` during HTML serialization to prevent attribute breakout ([#3160](https://github.com/epam/UUI/issues/3160)).
 * [uui-editor] / [dependencies]: updated UUI monorepo `resolutions` for transitive `lodash` (`^4.18.1`, GHSA-r5fr-rjxr-66jc) and `handlebars` (`^4.7.10`); consumers with existing lockfiles may need to update these transitive dependencies in their own lockfiles.
+* [uui-db]: replaced deprecated `lodash.pick` and updated `immutable` to `3.8.4` (GHSA-wf6x-7x77-mvgw, GHSA-xvcm-6775-5m9r, GHSA-v56q-mh7h-f735).
+* [MCP server]: a new `McpServer` is created per `/api/mcp` request; dependencies updated (`@modelcontextprotocol/sdk` 1.32.2, `express` 4.22, `body-parser` 1.20.9, `express-fileupload` 1.6.0, `lodash` 4.18.1, `zod` 3.25). `express.urlencoded` now limits nesting depth to 32.
+* [dependencies]: added `resolutions` for `cross-spawn`, `tar`, `form-data`, `nanoid`, `validator`, and pinned `jotai` to `2.8.0` (required by `@udecode/plate-core` 36.x).
 
 # 6.5.5 - 13.11.2026
 

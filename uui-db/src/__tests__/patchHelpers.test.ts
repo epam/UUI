@@ -1,12 +1,13 @@
 import {
     getId, isClientOnly, unionPatches, mergeEntityPatches, flattenResponse, isNew, hasServerFields, getParentEntities,
 } from '../patchHelpers';
+import { pick } from '../pick';
 import {
     emptyDb, sampleDb, Task, User, Manager, View, TaskDbTables,
 } from './TaskDb';
 import { DbPatch } from '../types';
 import { IClientIdsMap } from '..';
-import { getOrderComparer, orderBy } from '@epam/uui-core';
+import { orderBy } from '@epam/uui-core';
 
 const task: Partial<Task> = {
     id: 100500,
@@ -61,6 +62,31 @@ describe('db - patchHelpers', () => {
 
         it('should return compound id', () => {
             expect(getId(manager, emptyDb.tables.managers.schema)).toEqual([manager.subordinateId, manager.managerId]);
+        });
+
+        it('should return compound id with inherited properties', () => {
+            const proto = { managerId: 'AB' };
+            const inheritedManager = Object.assign(Object.create(proto), { subordinateId: 'CD' });
+            expect(getId(inheritedManager, emptyDb.tables.managers.schema)).toEqual(['CD', 'AB']);
+        });
+    });
+
+    describe('pick', () => {
+        it('should pick single and multiple keys', () => {
+            expect(pick({ a: 1, b: 2, c: 3 }, 'a')).toEqual({ a: 1 });
+            expect(pick({ a: 1, b: 2, c: 3 }, ['a', 'c'])).toEqual({ a: 1, c: 3 });
+        });
+
+        it('should pick inherited properties like lodash.pick', () => {
+            const proto = { inherited: 1 };
+            const obj = Object.assign(Object.create(proto), { own: 2 });
+            expect(pick(obj, ['inherited', 'own', 'missing'])).toEqual({ inherited: 1, own: 2 });
+        });
+
+        it('should handle null, undefined, and missing keys', () => {
+            expect(pick(null, ['a'])).toEqual({});
+            expect(pick(undefined, ['a'])).toEqual({});
+            expect(pick({ a: undefined, b: 2 }, ['a', 'c'])).toEqual({ a: undefined });
         });
     });
 

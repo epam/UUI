@@ -1,7 +1,7 @@
 import { renderHookWithContextAsync, CustomWrapperType, act } from '@epam/uui-test-utils';
 import { useTableState, UseTableStateHookParams } from '../useTableState';
 import {
-    DataColumnProps, DataTableState, IRouterContext, ITablePreset, TableFiltersConfig, UuiContexts,
+    DataTableState, IRouterContext, ITablePreset, TableFiltersConfig, UuiContexts,
 } from '../../../types';
 import { StubAdaptedRouter, UuiContext } from '../../../services';
 import { useUuiServices } from '../../useUuiServices';
@@ -31,19 +31,6 @@ const filters: TableFiltersConfig<any>[] = [
         columnKey: 'column3',
         title: 'Title',
         type: 'rangeDatePicker',
-    },
-];
-
-const columns: DataColumnProps[] = [
-    {
-        key: 'column1',
-        caption: 'Column 1',
-        width: 100,
-    },
-    {
-        key: 'column2',
-        caption: 'Column 2',
-        width: 100,
     },
 ];
 
@@ -180,7 +167,6 @@ const initHook = async (props?: UseTableStateHookParams) => {
         () =>
             useTableState({
                 filters: filters,
-                columns: columns,
                 initialPresets: presets,
                 onPresetCreate: createNewPresetMock,
                 onPresetUpdate: updatePresetMock,

@@ -1,3 +1,4 @@
+import React from 'react';
 import { renderWithContextAsync, screen, userEvent, within } from '@epam/uui-test-utils';
 import { type TabsItemProps, Tabs } from '../Tabs';
 
