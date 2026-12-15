@@ -88,6 +88,9 @@ function PickerTogglerComponent<TItem, TId>(props: PickerTogglerProps<TItem, TId
     };
 
     const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+        if (isPickerDisabled) {
+            return;
+        }
         props.onFocus?.(e);
         setInFocus(true);
     };
@@ -248,9 +251,9 @@ function PickerTogglerComponent<TItem, TId>(props: PickerTogglerProps<TItem, TId
                 className={ cx(
                     uuiElement.input,
                     props.pickerMode === 'single' && css.singleInput,
-                    props.searchPosition === 'input' && css.cursorText,
+                    !isPickerDisabled && props.searchPosition === 'input' && css.cursorText,
                     isActivePlaceholder() && uuiElement.placeholder,
-                    !props.isDisabled && uuiMarkers.clickable,
+                    !isPickerDisabled && uuiMarkers.clickable,
                 ) }
                 disabled={ props.isDisabled }
                 placeholder={ placeholder }

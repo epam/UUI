@@ -1,6 +1,7 @@
 # 6.xx.xx - xx.xx.2026
 
 **What's Fixed**
+* [TextInput] / [NumericInput] / [PickerInput]: fixed text caret and cursor behavior in `isReadonly` and `isDisabled` states; focus and click are ignored in these states. Text is selectable and copyable in `TextInput` in these states. `NumericInput` still renders its formatted value in `placeholder`, so this value can't be selected in these states yet ([#3159](https://github.com/epam/UUI/issues/3159)).
 * [PickerInput]: fixed unexpected focus border appearing on option hover when searchPosition="none".
 
 # 6.5.5 - 13.11.2026

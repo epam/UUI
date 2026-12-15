@@ -198,4 +198,50 @@ describe('TextInput', () => {
 
         expect(onIconClick).toBeCalledTimes(1);
     });
+
+    it('does not call onFocus or onClick when isReadonly is true', async () => {
+        const handleFocus = jest.fn();
+        const handleClick = jest.fn();
+        await setupTextInput({
+            value: 'Read-only text',
+            isReadonly: true,
+            onFocus: handleFocus,
+            onClick: handleClick,
+            rawProps: {
+                'data-testid': 'uui-text-input-wrapper',
+            },
+        });
+        const wrapper = screen.getByTestId('uui-text-input-wrapper');
+        const input = screen.getByRole('textbox');
+
+        await userEvent.click(wrapper);
+        fireEvent.focus(input);
+
+        expect(input).toHaveAttribute('readonly');
+        expect(handleClick).not.toHaveBeenCalled();
+        expect(handleFocus).not.toHaveBeenCalled();
+    });
+
+    it('does not call onFocus or onClick when isDisabled is true', async () => {
+        const handleFocus = jest.fn();
+        const handleClick = jest.fn();
+        await setupTextInput({
+            value: 'Disabled text',
+            isDisabled: true,
+            onFocus: handleFocus,
+            onClick: handleClick,
+            rawProps: {
+                'data-testid': 'uui-text-input-wrapper',
+            },
+        });
+        const wrapper = screen.getByTestId('uui-text-input-wrapper');
+        const input = screen.getByRole('textbox');
+
+        await userEvent.click(wrapper);
+        fireEvent.focus(input);
+
+        expect(input).toBeDisabled();
+        expect(handleClick).not.toHaveBeenCalled();
+        expect(handleFocus).not.toHaveBeenCalled();
+    });
 });

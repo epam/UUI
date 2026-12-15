@@ -168,6 +168,18 @@
 
     &:global(.uui-readonly) {
         @include readonly-input();
+        cursor: default;
+
+        :global(.uui-input) {
+            cursor: default;
+            caret-color: transparent;
+        }
+
+        &:global(.uui-control-mode-inline) {
+            &:hover {
+                border-color: transparent;
+            }
+        }
 
         :global(.uui-placeholder) {
             &:global(.uui-input) {
@@ -184,9 +196,17 @@
 
     &:global(.uui-disabled) {
         @include disabled-input();
+        cursor: default;
 
         :global(.uui-input) {
             cursor: default;
+            caret-color: transparent;
+        }
+
+        &:global(.uui-control-mode-inline) {
+            &:hover {
+                border-color: transparent;
+            }
         }
 
         :global(.uui-icon-dropdown), :global(.uui-icon-cancel) {

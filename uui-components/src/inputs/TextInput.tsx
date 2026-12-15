@@ -57,6 +57,9 @@ export const TextInput = React.forwardRef<HTMLDivElement, TextInputProps>((props
     };
 
     const handleFocus = (event: React.FocusEvent<HTMLInputElement>) => {
+        if (props.isDisabled || props.isReadonly) {
+            return;
+        }
         setInFocus(true);
         props.onFocus?.(event);
     };
@@ -127,6 +130,9 @@ export const TextInput = React.forwardRef<HTMLDivElement, TextInputProps>((props
     const showIconsOnAction = props.value && !props.isReadonly && !props.isDisabled;
 
     const handleWrapperClick = (event: React.MouseEvent<HTMLElement>) => {
+        if (props.isDisabled || props.isReadonly) {
+            return;
+        }
         moveFocusToInput(event);
 
         if (isEventTargetInsideClickable(event)) {
