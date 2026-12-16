@@ -1,6 +1,6 @@
 type CalculatedDTO = {
     value: number | null;
-    step?: number;
+    step?: number | 'any';
     action?: 'incr' | 'decr';
 };
 
@@ -20,7 +20,9 @@ export const getMinMaxValidatedValue = ({ value, min = 0, max = Number.MAX_SAFE_
     }
 };
 
-export const getCalculatedValue = ({ value: initialValue, step = 1, action = 'incr' }: CalculatedDTO): number => {
+export const getCalculatedValue = ({ value: initialValue, step: initialStep = 1, action = 'incr' }: CalculatedDTO): number => {
+    // The native number input accepts step="any"; keep the up/down handlers usable by falling back to a step of 1.
+    const step = initialStep === 'any' ? 1 : initialStep;
     const value = initialValue || 0;
     const valueDecimalLength = getDecimalLength(value);
     const stepDecimalLength = getDecimalLength(step);

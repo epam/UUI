@@ -92,6 +92,24 @@ describe('NumericInput', () => {
         });
     });
 
+    describe('step="any"', () => {
+        it('should set the native input step attribute to "any"', async () => {
+            const { dom } = await setupNumericInput({ value: 0, step: 'any' });
+
+            expect(dom.input.step).toBe('any');
+        });
+
+        it('should change the value by 1 on arrow keys when step is "any"', async () => {
+            const res = await setupNumericInput({ value: 1000, step: 'any' });
+
+            fireEvent.keyDown(res.dom.input, { key: 'ArrowUp' });
+            expect(res.mocks.onValueChange).toHaveBeenCalledWith(1001);
+
+            fireEvent.keyDown(res.dom.input, { key: 'ArrowDown' });
+            expect(res.mocks.onValueChange).toHaveBeenCalledWith(1000);
+        });
+    });
+
     describe('placeholder', () => {
         it('should display formatted value when formatValue function is provided', async () => {
             const { dom } = await setupNumericInput({ value: 100, formatValue: (val) =>`$${val}` });
