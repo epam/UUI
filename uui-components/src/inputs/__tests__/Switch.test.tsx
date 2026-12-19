@@ -102,4 +102,18 @@ describe('Switch', () => {
         expect(handleChange).toHaveBeenCalledTimes(1);
         expect(handleChange).toHaveBeenCalledWith(true);
     });
+
+    it('should put aria-describedby from rawProps on the input, not on the label', async () => {
+        await setupSwitch({ label: 'Test Switch', rawProps: { 'aria-describedby': 'switchTooltip' } });
+        const switchElement = screen.getByRole('switch');
+
+        expect(switchElement).toHaveAttribute('aria-describedby', 'switchTooltip');
+        expect(switchElement.closest('label')).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should keep other rawProps on the label', async () => {
+        await setupSwitch({ label: 'Test Switch', rawProps: { 'aria-describedby': 'switchTooltip', 'data-testid': 'switch-label' } });
+
+        expect(screen.getByTestId('switch-label').tagName).toBe('LABEL');
+    });
 });

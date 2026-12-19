@@ -17,6 +17,7 @@
 * [uui-db]: replaced deprecated `lodash.pick` and updated `immutable` to `3.8.4` (GHSA-wf6x-7x77-mvgw, GHSA-xvcm-6775-5m9r, GHSA-v56q-mh7h-f735).
 * [MCP server]: a new `McpServer` is created per `/api/mcp` request; dependencies updated (`@modelcontextprotocol/sdk` 1.32.2, `express` 4.22, `body-parser` 1.20.9, `express-fileupload` 1.6.0, `lodash` 4.18.1, `zod` 3.25). `express.urlencoded` now limits nesting depth to 32.
 * [dependencies]: added `resolutions` for `cross-spawn`, `tar`, `form-data`, `nanoid`, `validator`, and pinned `jotai` to `2.8.0` (required by `@udecode/plate-core` 36.x).
+* [Switch]: fixed `aria-describedby` passed via `rawProps` landing on the wrapping `<label>` instead of the focusable `<input role="switch">`, so screen readers now announce tooltip text on focus ([#3165](https://github.com/epam/UUI/issues/3165)).
 
 # 6.5.5 - 13.11.2026
 

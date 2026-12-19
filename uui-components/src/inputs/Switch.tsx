@@ -30,6 +30,9 @@ export const Switch = React.forwardRef<HTMLLabelElement, SwitchProps>((props, re
         }
     };
 
+    // aria-describedby on the <label> is not announced when the <input role="switch"> gets focus, so it goes to the input.
+    const { 'aria-describedby': ariaDescribedBy, ...labelRawProps } = (props.rawProps || {}) as React.LabelHTMLAttributes<HTMLLabelElement>;
+
     return (
         <label
             className={ cx(
@@ -41,7 +44,7 @@ export const Switch = React.forwardRef<HTMLLabelElement, SwitchProps>((props, re
                 !props.isReadonly && !props.isDisabled && uuiMarkers.clickable,
             ) }
             ref={ ref }
-            { ...props.rawProps }
+            { ...labelRawProps }
         >
             <div
                 className={ cx(uuiElement.switchBody, props.value && uuiMod.checked) }
@@ -61,6 +64,7 @@ export const Switch = React.forwardRef<HTMLLabelElement, SwitchProps>((props, re
                     required={ props.isRequired }
                     tabIndex={ props.tabIndex }
                     id={ props.id }
+                    aria-describedby={ ariaDescribedBy }
                 />
                 <div className={ uuiElement.switchToggler } />
             </div>
