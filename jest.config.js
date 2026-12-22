@@ -6,6 +6,8 @@ const BASE_CONFIG = {
     ],
     moduleNameMapper: {
         '@epam/uui-test-utils': '<rootDir>/test-utils',
+        // Jest 27 does not support package.json "exports" subpaths. Plate 36+ packages expose `/server` only via "exports".
+        '^(@udecode/[^/]+)/server$': '$1/dist/server.js',
     },
     transform: {
         '^.+\\.(js|ts|tsx)$': ['<rootDir>/node_modules/babel-jest'],
@@ -46,9 +48,9 @@ const JSDOM_TESTS_ROOTS = [
     'epam-electric',
     'loveship',
     'uui-editor',
+    'uui-db',
     // TODO: uncomment line(s) below as soon as we have any tests in these modules
     // 'extra',
-    // 'uui-db',
     // 'app',
     // 'uui-docs',
     // 'uui-timeline',

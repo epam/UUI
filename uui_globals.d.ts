@@ -6,6 +6,10 @@
 declare let __DEV__: boolean;
 declare let __PACKAGE_VERSION__: string;
 
+interface SymbolConstructor {
+    readonly observable: symbol;
+}
+
 /**
  * This is SCSS module.
  */

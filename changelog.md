@@ -1,3 +1,26 @@
+# 6.5.6 - 22.12.2026
+
+**What's New**
+* [Form] / [uui-core]: added `MetadataExtensions` interface so applications can extend form metadata via module augmentation in a `.d.ts` file; custom fields are included in `Metadata` and `IEditable` (including props returned by `lens.toProps()`).
+
+**What's Fixed**
+* [TextInput] / [NumericInput] / [PickerInput]: fixed text caret and cursor behavior in `isReadonly` and `isDisabled` states; focus and click are ignored in these states. Text is selectable and copyable in `TextInput` in these states. `NumericInput` still renders its formatted value in `placeholder`, so this value can't be selected in these states yet ([#3159](https://github.com/epam/UUI/issues/3159)).
+* [PickerInput]: fixed unexpected focus border appearing on option hover when searchPosition="none".
+* [Tooltip] / [Dropdown]: fixed tooltip staying visible when its trigger moves away from the cursor (e.g., a side panel opens) or after the browser window loses and regains focus (e.g., an action opens another window).
+* [Dropdown] / [uui-core]: fixed `elem.matches is not a function` when closing dropdowns after interacting with contenteditable text (e.g. Slate rich text editor), where `event.target` can be a Text node.
+* [Accordion] / [DataTableHeaderCell] / [uui-core]: replaced React 18 `useId` with a UUI `useId` hook so these components work on React 16/17 without polyfilling `react`.
+* [uui-editor]: upgraded `@udecode/plate-*` packages from 31.x to 36.x to fix security advisories GHSA-73rg-f94j-xvhx and GHSA-h3pq-667x-r789 ([#3160](https://github.com/epam/UUI/issues/3160)).
+  * Markdown serialization output has slight formatting changes (extra blank lines around headings, `<br>` instead of `<br/>`).
+  * Plate 36 packages import `@udecode/plate-common/server` via `package.json` `"exports"`, which is not supported by Webpack 4 or Jest ≤ 27. Consumers on Jest ≤ 27 should add `'^(@udecode/[^/]+)/server$': '$1/dist/server.js'` to `moduleNameMapper`.
+  * Consumers with custom Plate plugins depending directly on `@udecode/plate-*` should upgrade those packages to `36.x` to avoid version mismatches.
+* [uui-editor]: unsafe URLs (e.g. `javascript:`) in links, attachments, images and iframes are no longer rendered and are cleared on save and during HTML/Markdown serialization. Links with unsafe URLs can't be added via the link modal ([#3160](https://github.com/epam/UUI/issues/3160)).
+* [uui-editor]: added public `sanitizeValue(value)` export. Use it to clear unsafe URLs in stored Slate values (e.g. migrate existing documents or validate on write). It does not replace server-side validation.
+* [uui-editor]: sanitized and encoded image `src` during HTML serialization to prevent attribute breakout ([#3160](https://github.com/epam/UUI/issues/3160)).
+* [uui-editor] / [dependencies]: updated UUI monorepo `resolutions` for transitive `lodash` (`^4.18.1`, GHSA-r5fr-rjxr-66jc) and `handlebars` (`^4.7.10`); consumers with existing lockfiles may need to update these transitive dependencies in their own lockfiles.
+* [uui-db]: replaced deprecated `lodash.pick` and updated `immutable` to `3.8.4` (GHSA-wf6x-7x77-mvgw, GHSA-xvcm-6775-5m9r, GHSA-v56q-mh7h-f735).
+* [MCP server]: a new `McpServer` is created per `/api/mcp` request; dependencies updated (`@modelcontextprotocol/sdk` 1.32.2, `express` 4.22, `body-parser` 1.20.9, `express-fileupload` 1.6.0, `lodash` 4.18.1, `zod` 3.25). `express.urlencoded` now limits nesting depth to 32.
+* [dependencies]: added `resolutions` for `cross-spawn`, `tar`, `form-data`, `nanoid`, `validator`, and pinned `jotai` to `2.8.0` (required by `@udecode/plate-core` 36.x).
+
 # 6.5.5 - 13.11.2026
 
 **What's Fixed**

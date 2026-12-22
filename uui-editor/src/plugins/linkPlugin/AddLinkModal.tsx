@@ -4,6 +4,8 @@ import { PlateEditor, getPluginType, findNode, getAboveNode } from '@udecode/pla
 import { IModal } from '@epam/uui-core';
 import { FlexRow, ModalWindow, ModalBlocker, ModalFooter, ModalHeader, Button, LabeledInput, TextInput } from '@epam/uui';
 
+import { getSafeUrl } from '../../urlSafety';
+
 import css from './link.module.scss';
 
 interface AddLinkModalProps extends IModal<any> {
@@ -36,17 +38,24 @@ export function AddLinkModal({ editor, ...modalProps }: AddLinkModalProps) {
         return '';
     });
 
+    const isLinkUnsafe = !!link && getSafeUrl(link) === undefined;
+
     return (
         <ModalBlocker { ...modalProps }>
             <ModalWindow>
                 <ModalHeader title="Add link" onClose={ abort } />
                 <FlexRow cx={ css.inputWrapper }>
-                    <LabeledInput label="Link">
+                    <LabeledInput
+                        label="Link"
+                        isInvalid={ isLinkUnsafe }
+                        validationMessage={ isLinkUnsafe ? 'This link type is not allowed' : undefined }
+                    >
                         <TextInput
                             value={ link }
                             onValueChange={ (newVal) => {
                                 setLink(newVal!);
                             } }
+                            isInvalid={ isLinkUnsafe }
                             autoFocus
                         />
                     </LabeledInput>
@@ -65,7 +74,13 @@ export function AddLinkModal({ editor, ...modalProps }: AddLinkModalProps) {
                     <Button
                         color="primary"
                         caption="Save"
+                        isDisabled={ isLinkUnsafe }
                         onClick={ () => {
+                            if (isLinkUnsafe) {
+                                return;
+                            }
+                            // `getSafeUrl` validates the URL above; `skipValidation` preserves support for relative, anchor,
+                            // `tel:` and scheme-less URLs which Plate's default `isUrl` rejects.
                             upsertLink(editor, {
                                 url: link,
                                 target: '_blank',

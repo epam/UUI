@@ -1,7 +1,6 @@
 import React from 'react';
 import { Tag } from '../Tag';
 import { renderSnapshotWithContextAsync, renderWithContextAsync, screen, userEvent } from '@epam/uui-test-utils';
-// @ts-expect-error TODO: fix the error about unresolved import.
 // eslint-disable-next-line import/no-unresolved
 import { ReactComponent as CalendarIcon } from '@epam-assets/icons/action-calendar-fill.svg';
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { renderHook, renderSnapshotWithContextAsync, renderWithContextAsync, waitFor, within } from '@epam/uui-test-utils';
+import { renderHook, renderSnapshotWithContextAsync, renderWithContextAsync, waitFor, within, fireEvent, screen } from '@epam/uui-test-utils';
 import { ArrayDataSource } from '@epam/uui-core';
 import { DataPickerBody, DataPickerBodyProps } from '../DataPickerBody';
 import { i18n } from '../../../i18n';
@@ -104,6 +104,84 @@ describe('DataPickerBody', () => {
 
         await waitFor(() => {
             expect(emptyStatusAnnouncer).toHaveTextContent('');
+        });
+    });
+
+    describe('keyboard navigation focus outline', () => {
+        const valueWithFocus = { topIndex: 0, focusedIndex: 0, visibleCount: 20 };
+        const rowsWithFocusedFirst = rows.map((row, index) => ({
+            ...row,
+            isFocused: index === 0,
+            isSelectable: true,
+            onSelect: jest.fn(),
+        }));
+        const originalMatches = Element.prototype.matches;
+
+        function mockFocusVisible(isFocusVisible: boolean) {
+            jest.spyOn(Element.prototype, 'matches').mockImplementation(function matches(this: Element, selector: string) {
+                return selector === ':focus-visible' ? isFocusVisible : originalMatches.call(this, selector);
+            });
+        }
+
+        async function renderBody() {
+            await renderWithContextAsync(
+                <DataPickerBody
+                    { ...requiredProps }
+                    value={ valueWithFocus }
+                    rows={ rowsWithFocusedFirst }
+                    onKeyDown={ jest.fn() }
+                    rawProps={ { 'data-testid': 'picker-body-list' } }
+                />,
+            );
+            const viewport = screen.getByTestId('picker-body-list');
+            const findOptionWithClass = (className: string) => screen.getAllByRole('option').find((option) => option.classList.contains(className));
+            const getFocusedOption = () => findOptionWithClass('uui-focus');
+            const getKeyboardFocusedOption = () => findOptionWithClass('uui-keyboard-focus');
+            return { viewport, getFocusedOption, getKeyboardFocusedOption };
+        }
+
+        async function renderKeyboardFocusedBody() {
+            mockFocusVisible(true);
+            const result = await renderBody();
+            fireEvent.focus(result.viewport);
+            await waitFor(() => expect(result.getKeyboardFocusedOption()).toBeTruthy());
+            return result;
+        }
+
+        afterEach(() => {
+            jest.restoreAllMocks();
+        });
+
+        it('should not add uui-keyboard-focus when virtual list is focused after pointer interaction', async () => {
+            mockFocusVisible(false);
+            const { viewport, getFocusedOption, getKeyboardFocusedOption } = await renderBody();
+
+            fireEvent.focus(viewport);
+
+            expect(getFocusedOption()).toBeTruthy();
+            expect(getKeyboardFocusedOption()).toBeUndefined();
+        });
+
+        it('should add uui-keyboard-focus when virtual list is focused via keyboard', async () => {
+            await renderKeyboardFocusedBody();
+        });
+
+        it('should clear uui-keyboard-focus on mouse move while preserving row highlight and restore on arrow key', async () => {
+            const { viewport, getFocusedOption, getKeyboardFocusedOption } = await renderKeyboardFocusedBody();
+
+            fireEvent.mouseMove(viewport, { clientX: 10, clientY: 10 });
+            await waitFor(() => expect(getKeyboardFocusedOption()).toBeUndefined());
+            expect(getFocusedOption()).toBeTruthy();
+
+            fireEvent.keyDown(viewport, { key: 'ArrowDown' });
+            await waitFor(() => expect(getKeyboardFocusedOption()).toBeTruthy());
+        });
+
+        it('should clear uui-keyboard-focus on blur when relatedTarget is null', async () => {
+            const { viewport, getKeyboardFocusedOption } = await renderKeyboardFocusedBody();
+
+            fireEvent.blur(viewport, { relatedTarget: null });
+            await waitFor(() => expect(getKeyboardFocusedOption()).toBeUndefined());
         });
     });
 });

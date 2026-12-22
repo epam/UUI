@@ -1,6 +1,6 @@
 import { LazyDataSource } from '../../LazyDataSource';
 import {
-    DataSourceState, LazyDataSourceApi, DataQueryFilter, DataRowProps, IDataSourceView,
+    DataSourceState, LazyDataSourceApiRequest, DataQueryFilter, DataRowProps, IDataSourceView,
 } from '../../../../types';
 import { runDataQuery } from '../../../querying/runDataQuery';
 import { renderHook, waitFor } from '@epam/uui-test-utils';
@@ -41,7 +41,7 @@ describe('LazyListView', () => {
         currentValue = newValue;
     };
 
-    const testApiFn: LazyDataSourceApi<TestItem, number, DataQueryFilter<TestItem>> = (rq) => {
+    const testApiFn = (rq: LazyDataSourceApiRequest<TestItem, number, DataQueryFilter<TestItem>>) => {
         const result = runDataQuery(testData, rq);
         return Promise.resolve({ items: result.items });
     };

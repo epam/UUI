@@ -10,6 +10,7 @@ import { ThemeId, BuiltInTheme } from '@epam/uui-docs';
 import { CustomThemeManifest } from '../../data/customThemes';
 import { useAppThemeContext } from '../../helpers/appTheme';
 import prism from 'prismjs';
+import 'prismjs/components/prism-typescript';
 import { svc } from '../../services';
 
 export function getSkin(theme: ThemeId, isSkin: boolean): TSkin {

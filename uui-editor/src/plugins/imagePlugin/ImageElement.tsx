@@ -16,6 +16,7 @@ import { PlateImgAlign, TImageElement } from './types';
 import { Caption, CaptionTextarea } from '@udecode/plate-caption';
 import { ResizableProvider } from '@udecode/plate-resizable';
 import { useForceUpdate } from '@epam/uui-core';
+import { getSafeImageSrc } from '../../urlSafety';
 
 interface ImageElementProps extends PlateElementProps<Value, TImageElement> {
     align?: PlateImgAlign;
@@ -30,7 +31,7 @@ export const ImageElement = withHOC(ResizableProvider, ({
     ...props
 }: ImageElementProps) => {
     const forceUpdate = useForceUpdate();
-    const { children, nodeProps } = props;
+    const { children, nodeProps, element } = props;
 
     const focused = useFocused();
     const selected = useSelected();
@@ -76,6 +77,7 @@ export const ImageElement = withHOC(ResizableProvider, ({
                     )}
                     <Image
                         { ...nodeProps }
+                        src={ getSafeImageSrc(element?.url) }
                         ref={ imageRef }
                         className={ cx(
                             css.image,

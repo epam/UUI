@@ -1,9 +1,9 @@
-import { ICanBeInvalid } from '../../../types';
+import { ValidationState } from '../../lenses';
 import { mergeValidation } from '../mergeValidation';
 
 describe('mergeValidation', () => {
-    let clientValidation: ICanBeInvalid;
-    let serverValidation: ICanBeInvalid;
+    let clientValidation: ValidationState;
+    let serverValidation: ValidationState;
 
     it('should be valid', () => {
         clientValidation = { isInvalid: false };

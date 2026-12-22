@@ -15,6 +15,16 @@ import css from './DataPickerBody.module.scss';
 import { DataPickerRow } from './DataPickerRow';
 import type { PickerInputProps } from './PickerInput';
 
+const NAVIGATION_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter']);
+
+const isFocusVisible = (element: Element) => {
+    try {
+        return element.matches(':focus-visible');
+    } catch {
+        return false;
+    }
+};
+
 export interface DataPickerBodyModsOverride {}
 
 interface DataPickerBodyMods {
@@ -44,6 +54,7 @@ export function DataPickerBody<TItem, TId>({ highlightSearchMatches = true, auto
     const showSearch = props.showSearch === 'auto' ? props.totalCount > 10 : Boolean(props.showSearch);
     const [isKeyboardNavigation, setIsKeyboardNavigation] = React.useState(false);
     const [emptyMessage, setEmptyMessage] = React.useState('');
+    const lastMousePositionRef = React.useRef<{ x: number; y: number } | null>(null);
 
     // We need to also ensure that topIndex === 0, because we can have state were there is no rows but topIndex > 0, in case when we scrolled lover than we have rows
     // we fix this state on next render and shouldn't show empty state.
@@ -66,23 +77,37 @@ export function DataPickerBody<TItem, TId>({ highlightSearchMatches = true, auto
     };
 
     const handleVirtualListFocus = (e: React.FocusEvent<HTMLElement>) => {
-        // Only set keyboard navigation if focus came from keyboard (Tab key)
-        // Check if the focus event was triggered by keyboard navigation
-        const isKeyboardFocus = e.target === e.currentTarget;
-        if (isKeyboardFocus) {
+        if (e.target === e.currentTarget && isFocusVisible(e.currentTarget)) {
             setIsKeyboardNavigation(true);
         }
     };
 
     const handleVirtualListBlur = (e: React.FocusEvent<HTMLElement>) => {
-        // Check if focus is moving outside the virtual list
-        const relatedTarget = e.relatedTarget as HTMLElement;
-        const currentTarget = e.currentTarget;
-
-        if (relatedTarget && !currentTarget.contains(relatedTarget)) {
-            // Focus is leaving the virtual list, hide visual focus but keep focusedIndex for navigation "by circle"
+        // Focus left the list (or the window, when relatedTarget is null): hide the keyboard outline,
+        // but keep focusedIndex so keyboard navigation resumes from the same row.
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
             setIsKeyboardNavigation(false);
         }
+    };
+
+    const handleVirtualListKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+        if (NAVIGATION_KEYS.has(e.key)) {
+            setIsKeyboardNavigation(true);
+        }
+        props.onKeyDown?.(e);
+    };
+
+    const handleVirtualListMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+        // Browsers fire synthetic mousemove under a still cursor when the list scrolls during keyboard navigation
+        const lastPos = lastMousePositionRef.current;
+        if (!lastPos || lastPos.x !== e.clientX || lastPos.y !== e.clientY) {
+            lastMousePositionRef.current = { x: e.clientX, y: e.clientY };
+            if (isKeyboardNavigation) setIsKeyboardNavigation(false);
+        }
+    };
+
+    const handleVirtualListWheel = () => {
+        isKeyboardNavigation && setIsKeyboardNavigation(false);
     };
 
     const {
@@ -238,9 +263,11 @@ export function DataPickerBody<TItem, TId>({ highlightSearchMatches = true, auto
                                 'aria-multiselectable': props.selectionMode === 'multi' ? true : null,
                                 'aria-orientation': 'vertical',
                                 tabIndex: 0,
-                                onKeyDown: props.onKeyDown,
+                                onKeyDown: handleVirtualListKeyDown,
                                 onFocus: handleVirtualListFocus,
                                 onBlur: handleVirtualListBlur,
+                                onMouseMove: handleVirtualListMouseMove,
+                                onWheel: handleVirtualListWheel,
                                 ...props.rawProps,
                             } }
                             rowsCount={ props.rowsCount }
