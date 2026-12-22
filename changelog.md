@@ -1,4 +1,7 @@
-# 6.xx.xx - xx.xx.2026
+# 6.5.6 - 22.12.2026
+
+**What's New**
+* [Form] / [uui-core]: added `MetadataExtensions` interface so applications can extend form metadata via module augmentation in a `.d.ts` file; custom fields are included in `Metadata` and `IEditable` (including props returned by `lens.toProps()`).
 
 **What's Fixed**
 * [TextInput] / [NumericInput] / [PickerInput]: fixed text caret and cursor behavior in `isReadonly` and `isDisabled` states; focus and click are ignored in these states. Text is selectable and copyable in `TextInput` in these states. `NumericInput` still renders its formatted value in `placeholder`, so this value can't be selected in these states yet ([#3159](https://github.com/epam/UUI/issues/3159)).
