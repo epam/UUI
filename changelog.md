@@ -1,3 +1,11 @@
+# 6.x.x - xx.xx.xxxx
+
+**What's New**
+
+
+**What's Fixed**
+* [VerticalTabButton]: replaced `justify-content: end` with `flex-end` in the folding area. Autoprefixer reports `end value has mixed support` for it, which fails `CI=true` builds of Create React App projects. Layout is unchanged in LTR and RTL.
+
 # 6.5.6 - 22.12.2026
 
 **What's New**
