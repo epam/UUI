@@ -71,6 +71,7 @@ const SCSS_COMMON_RULES = {
     'scss/selector-no-redundant-nesting-selector': null,
     'scss/dollar-variable-pattern': null,
     'scss/no-global-function-names': null,
+    'uui-custom-rules/no-start-end-in-flex': true,
     'length-zero-no-unit': [
         true, {
             ignore: ['custom-properties'],
