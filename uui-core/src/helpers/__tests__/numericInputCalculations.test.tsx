@@ -30,6 +30,11 @@ describe('numericInputCalculations', () => {
         expect(getCalculatedValue({ value: 2, step: 1.0026, action: 'decr' })).toBe(0.9974);
         expect(getCalculatedValue({ value: 4.225, step: 0.03, action: 'decr' })).toBe(4.195);
     });
+    it('getCalculatedValue treats step "any" as a step of 1', () => {
+        expect(getCalculatedValue({ value: 2, step: 'any' })).toBe(3);
+        expect(getCalculatedValue({ value: 2, step: 'any', action: 'decr' })).toBe(1);
+        expect(getCalculatedValue({ value: 1.25, step: 'any' })).toBe(2.25);
+    });
 
     it('getMinMaxValidatedValue return validated value within min max range', () => {
         expect(getMinMaxValidatedValue({ value: 10, min: 0, max: 10 })).toBe(10);
